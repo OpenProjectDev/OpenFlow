@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/openflow-lockup-dark-v1-1022x256.png">
-    <img alt="OpenFlow" src="assets/brand/openflow-lockup-light-v1-1022x256.png" width="511">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/openflow-lockup-dark-v2-1022x256.png">
+    <img alt="OpenFlow" src="assets/brand/openflow-lockup-light-v2-1022x256.png" width="511">
   </picture>
 </p>
 
