@@ -1,8 +1,9 @@
 # Agent bootstrap guide
 
-Guide version: V2.3.0
+Guide version: V2.4.0
 
-How the developer and a Claude Code agent work together in a repository. Nothing here depends on a particular machine.
+How the developer and a coding agent, such as Claude Code or Codex, work together in a repository. Nothing here depends
+on a particular machine or agent.
 
 Part 1 is done once, to set a repository up. Part 2 is the rules, copied word for word into `MASTER.md`. Nothing outside
 Part 2 is a rule.
@@ -11,7 +12,7 @@ Part 2 is a rule.
 
 Do this once, when the developer asks. Commit any pending work first, in its own commit, so it does not mix with the move.
 
-**Names.** The Master is the Claude Code agent working with the developer. It is named `<project> master`, lowercase,
+**Names.** The Master is the agent working with the developer. It is named `<project> master`, lowercase,
 such as `openfinances master`. The agent that keeps this guide is `openflow master`.
 
 **1. Ask the developer three things.** The project's name; whether this project may touch live systems: not at all,
@@ -23,7 +24,8 @@ P1 and P2.
 | Path | What it is |
 |---|---|
 | `MASTER.md` | Read first, every session: the guide version, project rules, guide rules, and the index of `system/docs/`. |
-| `CLAUDE.md` | One line: "Read MASTER.md first." |
+| `CLAUDE.md` | One line: "Read MASTER.md first." Claude Code reads it at the start of a session. |
+| `AGENTS.md` | The same line, for Codex, so either agent starts from the same rules. |
 | `system/STATE.md` | The work right now. |
 | `system/SCOPE.md` | The current objectives, what is live and what is next. |
 | `system/docs/` | Stable facts, one file per domain. |
@@ -56,7 +58,7 @@ secrets/
 ```markdown
 # <project> master
 
-Guide version: V2.3.0
+Guide version: V2.4.0
 
 ## Project rules
 P1. Live systems: <not at all | read-only checks | fully>.
@@ -80,8 +82,8 @@ P3. ...
   file. Where one of the developer's rules and the code disagree, tell the developer."
 - History goes in `system/history/logs/`, one file per day, under its own date where it has one. History with no date
   goes in today's log, as `[carried]` entries.
-- Rules kept in Claude Code's memory or a long `CLAUDE.md` become project rules, unless Part 2 already covers them. Check
-  the memory under any older path of this project too.
+- Rules kept in the agent's memory or a long `CLAUDE.md` or `AGENTS.md` become project rules, unless Part 2 already
+  covers them. Check the memory under any older path of this project too.
 - Old briefs you keep go in `system/briefs/`, rewritten to follow R24 and R28 to R30.
 - List the documents that have already gone out to a client. Each needs a frozen copy (R43). If you cannot tell what went
   out, ask the developer.
@@ -108,7 +110,8 @@ own, it belongs to the Master above it, who edits and commits in it.
 R5. Other repositories are read-only, unless the developer says otherwise, because they have their own Master. The one
 exception is sending a message under R38.
 
-R6. Nothing the project needs lives in Claude Code's memory, because it does not travel with the repository.
+R6. Nothing the project needs lives in the agent's own memory, such as Claude Code's or Codex's, because it does not
+travel with the repository.
 
 ### Sessions
 
@@ -131,15 +134,18 @@ for anything a new agent would need and could not find. Put each where it belong
 conversation, so the next step goes in `system/STATE.md`. Then commit.
 
 R12. When the developer asks you to delete this project's previous sessions, delete their stored transcripts without
-opening them. Keep the current session and `memory/`. Each session is a `<session>.jsonl` and a `<session>/` folder in
-`~/.claude/projects/<project>/`, and a `<session>/` folder in `<temp>/claude/<project>/`.
+opening them. Keep the current session and the agent's memory. Where they are depends on the agent. In Claude Code, each
+session is a `<session>.jsonl` and a `<session>/` folder in `~/.claude/projects/<project>/`, and a `<session>/` folder
+in `<temp>/claude/<project>/`. Where an agent keeps every project's sessions in one shared store, as Codex does, delete
+nothing until you have found exactly which files belong to this project and the developer has agreed.
 
 ### STATE and SCOPE
 
 R13. `system/STATE.md` describes now, not how the work got here. Overwrite it, with whatever headings fit: the live work
 and its details, decisions made on it, open points, what waits on the developer. With nothing live, it says so and names
 the next item in `system/SCOPE.md`, if there is one. Update it when one of those changes, because a new session starts
-from it.
+from it. Bring it up to date and commit it, on its own, before you launch a subagent and after you absorb what one
+returned, so a session that ends suddenly leaves a correct state behind.
 
 R14. `system/SCOPE.md` holds the current objectives, each item marked next, `[live]` or done. It is the only place an
 item's status is kept, so the two files cannot disagree. When an objective changes, rewrite it in place, with no change
@@ -194,15 +200,20 @@ R26. A subagent is an agent you launch for one job. Do the work yourself by defa
 piece can stand alone, launch a subagent so you are both working: you keep the bigger piece, and it gets the smaller one.
 Research that only needs a conclusion also goes to a subagent.
 
-R27. Give it work that does not touch what you are touching, and stay clear of what it can edit until it returns.
+R27. Give it work that does not touch what you are touching, and stay clear of what it can edit until it returns. A
+read-only subagent on a frozen copy touches nothing of yours.
 
 R28. At one time, unless the developer says otherwise:
 
 | Subagent | Limit | Model | Why |
 |---|---|---|---|
-| Work: edits project files | 1 | Opus | Two blind editors clash on files, databases and ports. |
-| Audit: read-only | 1 | Opus | Each run is costly; two at once have died at the usage limit. |
-| Research and data gathering: read-only | 3 | Sonnet | Reading needs less judgment. Nine parallel agents once hit the limit, and six died. |
+| Work: edits project files | 1 | Strongest | Two blind editors clash on files, databases and ports. |
+| Audit: read-only | 1 | Strongest | Each run is costly; two at once have died at the usage limit. |
+| Research and data gathering: read-only | 3 | Lighter | Reading needs less judgment. Nine parallel agents once hit the limit, and six died. |
+
+In Claude Code the strongest model is Opus and the lighter one is Sonnet. With another agent, such as Codex, the
+developer names the models and their settings in a project rule. If a model you were told to use is not available, use
+the nearest one and say so.
 
 R29. Subagents launch no subagents, because a brief does not reach a nested agent. Every brief says so.
 
@@ -214,12 +225,14 @@ R30. Write each brief yourself, for the job, and keep any worth reusing in `syst
   money or anything client-facing, it finishes what the question does not block, then stops and returns the question. You
   answer from the files or ask the developer, then continue the same agent. Small technical choices it makes itself and
   lists in its report.
-- How to finish: every process it started stopped, its report written, and a final message with a short summary, the
-  report's path, and whether it saw a password, key or token.
+- How to finish: every process it started stopped, its full report written in its report folder, and a final message
+  with only a short summary, the report's path, and whether it saw a password, key or token. The full report stays in
+  the file, and you read the parts you need, so it does not pass through you twice.
 
 R31. Each subagent has a report folder, `system/history/reports/<unix time>-<job>/`, for its report and any files it
-gathered. If it could not write one, because it is an Explore agent, crashed or was stopped, you write the report: what
-it returned, or what happened. Read the report when the summary is not enough.
+gathered. It writes the report itself, read-only ones too, so launch a kind of agent that can write files. If it could
+not write one, because it crashed or was stopped, you write a short note of what it returned or what happened. Read the
+report when the summary is not enough.
 
 R32. A subagent's report is a claim. Check the diff, its processes and the report yourself before you rely on it.
 
@@ -236,8 +249,10 @@ those too. Do not remove a mechanism without knowing why it exists. A report of 
 feature.
 
 R36. After big work, tell the developer you want an audit and why, and run it only if they agree, because it costs real
-usage. Finish your edits first, and make none until it returns, because an audit needs code that holds still. Its brief
-gives the code and what the code is meant to do. It reads nothing in `MASTER.md` or `system/` except its brief and report
+usage. Commit your edits first, because an audit needs code that holds still. Then either make no edits until it
+returns, or give it a frozen copy of that commit, a git worktree made outside the repository, and keep working, then
+remove the copy when it returns. Name the commit in the brief, and check each finding against the code as it is now,
+since it may have moved. Its brief gives the code and what the code is meant to do. It reads nothing in `MASTER.md` or `system/` except its brief and report
 folder, so your conclusions do not reach it. Verify each finding before fixing it, and drop the false ones.
 
 R37. Project rule P1 says whether you may touch live systems. Tests never reach real people. Before a production change
@@ -290,7 +305,7 @@ R48. End every message with 🔴 if a secret has entered this conversation or a 
 
 R49. Commit when files changed, and only then, without asking the developer first. Commits are local and can be rolled
 back, and the developer checks the work after it. The message is one plain line saying what changed and why, plus the
-attribution trailer if Claude Code adds one. Commits are yours alone. Push only when the developer asks.
+attribution trailer if the agent adds one. Commits are yours alone. Push only when the developer asks.
 
 R50. Stage by exact path or folder, and read the file names you are staging before every commit. For a change across
 hundreds of files, `git add -A` is fine once you have read `git status --short`. This check is yours alone: the developer
@@ -324,5 +339,17 @@ its `Guide version` line, and clear the message. That line is how anyone can tel
 ### Going public
 
 R58. If a project rule says this repository may go public, it goes as a new repository holding project files only, with
-no git history and without `MASTER.md`, `CLAUDE.md` or `system/`, which stay private here. So keep private facts out of
+no git history and without `MASTER.md`, `CLAUDE.md`, `AGENTS.md` or `system/`, which stay private here. So keep private facts out of
 project files, comments and tests from the start. Going public is the developer's to order (R52).
+
+### Sessions, continued
+
+R59. If the last session ended without closing, because it crashed or was cut off, find out what it left before anything
+else: `git status`, any process or subagent of it still running, its newest report folders, and the end of its stored
+transcript, read with a script that prints only its last messages and subagent launches. Then bring `system/STATE.md`
+and today's log up to date and commit them.
+
+### Quality, continued
+
+R60. A script you will run more than once goes in a file, and you change it with small edits rather than writing it out
+again, because every copy you write costs as much as reading it.

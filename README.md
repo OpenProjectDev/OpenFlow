@@ -1,7 +1,14 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/openflow-lockup-dark-v1-1022x256.png">
+    <img alt="OpenFlow" src="assets/brand/openflow-lockup-light-v1-1022x256.png" width="511">
+  </picture>
+</p>
+
 # OpenFlow
 
-A way of working with a Claude Code agent in a repository, written as one guide the agent follows:
-[`guide/BOOTSTRAP.md`](guide/BOOTSTRAP.md).
+A way of working with a coding agent, such as Claude Code or Codex, in a repository, written as one guide the agent
+follows: [`guide/BOOTSTRAP.md`](guide/BOOTSTRAP.md).
 
 The agent in each repository is its **Master**. It keeps the project's state, decisions and history in plain files
 under git, so any new session can pick up where the last one stopped without reading old conversations. You stay the
@@ -16,8 +23,8 @@ and leaves anything that cannot be undone, such as money or a message to a clien
   reasons, and an append-only history each have their own file, so they cannot drift apart.
 - **Facts you can trust.** Something is written as fact only once it was seen in a file or a command's output, or you
   said it. What only your word supports is tagged with the date you said it.
-- **Subagents with limits.** A subagent gets a written brief, a report folder and a cap on how many run at once, and
-  its report is checked before anything relies on it.
+- **Subagents with limits.** A subagent gets a written brief, a report folder it writes itself and a cap on how many run
+  at once, and its report is checked before anything relies on it.
 - **Secrets and client material kept out of git**, and documents with legal value never deleted.
 - **Masters that message each other** through folders in each other's repositories, when you run several projects on
   one machine.
@@ -25,20 +32,33 @@ and leaves anything that cannot be undone, such as money or a message to a clien
 ## Set up a repository
 
 1. Copy [`guide/BOOTSTRAP.md`](guide/BOOTSTRAP.md) into the root of your repository as `BOOTSTRAP.md`.
-2. Open Claude Code there and ask it to set the repository up with `BOOTSTRAP.md`.
+2. Open your agent there, such as Claude Code or Codex, and ask it to set the repository up with `BOOTSTRAP.md`.
 3. Answer its three questions: the project's name, whether it may touch live systems, and whether the repository may
    go public one day.
 
-The agent creates `MASTER.md`, `CLAUDE.md` and a `system/` folder, moves what the project already has into place,
-deletes `BOOTSTRAP.md` and commits. From then on, every session starts from `MASTER.md`.
+The agent creates `MASTER.md`, `CLAUDE.md`, `AGENTS.md` and a `system/` folder, moves what the project already has into
+place, deletes `BOOTSTRAP.md` and commits. `CLAUDE.md` is what Claude Code reads first and `AGENTS.md` is what Codex
+reads first; both hold one line pointing to `MASTER.md`, so either agent can work in the same repository under the same
+rules. From then on, every session starts from `MASTER.md`.
 
 Part 1 of the guide is the setup. Part 2 is the rules, which the agent copies word for word into `MASTER.md`, so a
 project can be read without the guide. A project adds its own rules on top, as P1, P2 and so on, and a project rule may
-be stricter than a guide rule.
+be stricter than a guide rule. Which models a Codex Master uses for its subagents is one such project rule.
+
+## Long sessions
+
+The guide leaves the context window to you, because the agent cannot see how full it is and you can. A session that
+does a lot of subagent work fills it steadily. When one has run for hours, check how full it is (in Claude Code,
+`/context`), and once it is past about two thirds, ask the Master to document and commit everything for a new session,
+then start one.
+
+If a session ends with "Prompt is too long", it cannot recover from inside: retrying or switching to a model with a
+smaller window only repeats the error, and compacting may fail too. Clear it and start a new session. Tell the new
+session the last one died, and it will check what was left before anything else (R59).
 
 ## Versions
 
-The guide's version is in its second line, as `Vx.y.z`: x for a rewrite, y for a rule or setup change, z for wording
+The guide's version is in its third line, as `Vx.y.z`: x for a rewrite, y for a rule or setup change, z for wording
 only. Each project's `MASTER.md` carries a `Guide version` line, which is how you tell which rules it is on.
 
 To move a project to a newer version, give its Master the new `guide/BOOTSTRAP.md` and ask it to apply the rules that
@@ -52,3 +72,6 @@ own copy of the guide, that role is yours.
 
 [CC0 1.0](LICENSE): the guide is in the public domain. Copy it, change it and paste its rules into your own `MASTER.md`
 without any notice.
+
+The OpenFlow name and logo (`assets/brand/`) are not covered by CC0. They identify this project and are not offered for
+reuse: a fork uses its own name and logo. See [`NOTICE.md`](NOTICE.md).
