@@ -1,8 +1,8 @@
 # Agent bootstrap guide
 
-Guide version: V2.6.0
+Guide version: V2.7.0
 
-How the developer and a coding agent, such as Claude Code or Codex, work together in a repository. Nothing here depends
+How the developer and a coding agent, such as Claude Code, Codex or Gemini CLI, work together in a repository. Nothing here depends
 on a particular machine or agent.
 
 Part 1 is done once, to set a repository up. Part 2 is the rules, copied word for word into `MASTER.md`. Nothing outside
@@ -16,10 +16,11 @@ work first, in its own commit, so it does not mix with the move.
 **Names.** The Master is the agent working with the developer. It is named `<project> master`, lowercase,
 such as `openfinances master`. The agent that keeps this guide is `openflow master`.
 
-**1. Ask the developer three things.** The project's name; whether this project may touch live systems: not at all,
-read-only checks, or fully; and whether this repository may go public one day. The last two answers are project rules
-P1 and P2. If you are not Claude Code, also ask which models to use as the strongest and the lighter one (R28), and make
-the answer project rule P3.
+**1. Ask the developer four things.** The project's name; whether this project may touch live systems: not at all,
+read-only checks, or fully; whether this repository may go public one day; and whether subagents use the default models
+R28 gives for the agent you are, or models of their own choosing, with a model and reasoning effort for each tier. The
+last three answers are project rules P1 to P3. Models change with the developer's plan, so the answer belongs to the
+project, not the guide.
 
 **2. Create this structure.**
 
@@ -27,7 +28,8 @@ the answer project rule P3.
 |---|---|
 | `MASTER.md` | Read first, every session: the guide version, project rules, guide rules, and the index of `system/docs/`. |
 | `CLAUDE.md` | One line: "Read MASTER.md first, unless you are a subagent: then follow your brief." Claude Code reads it. |
-| `AGENTS.md` | The same line, for Codex, so either agent starts from the same rules. |
+| `AGENTS.md` | The same line, for Codex. |
+| `GEMINI.md` | The same line, for Gemini CLI, so every agent starts from the same rules. |
 | `system/STATE.md` | The work right now. |
 | `system/SCOPE.md` | The current objectives, what is live and what is next. |
 | `system/docs/` | Stable facts, one file per domain. |
@@ -61,12 +63,13 @@ secrets/
 ```markdown
 # <project> master
 
-Guide version: V2.6.0
+Guide version: V2.7.0
 
 ## Project rules
 P1. Live systems: <not at all | read-only checks | fully>.
 P2. Going public: <never | one day>.
-P3. ...
+P3. Subagent models: <the defaults in R28 | standard, strong and top: a model and reasoning effort each>.
+P4. ...
 
 ## Guide rules
 <Part 2, word for word>
@@ -85,8 +88,8 @@ P3. ...
   file. Where one of the developer's rules and the code disagree, tell the developer."
 - History goes in `system/history/logs/`, one file per day, under its own date where it has one. History with no date
   goes in today's log, as `[carried]` entries.
-- Rules kept in the agent's memory or a long `CLAUDE.md` or `AGENTS.md` become project rules, unless Part 2 already
-  covers them. Check the memory under any older path of this project too.
+- Rules kept in the agent's memory or a long `CLAUDE.md`, `AGENTS.md` or `GEMINI.md` become project rules, unless Part 2
+  already covers them. Check the memory under any older path of this project too.
 - Old briefs you keep go in `system/briefs/`, rewritten to follow R28 to R31.
 - List the documents that have already gone out to a client. Each needs a frozen copy (R43). If you cannot tell what went
   out, ask the developer.
@@ -115,8 +118,8 @@ own, it belongs to the Master above it, who edits and commits in it.
 R5. Other repositories are read-only, unless the developer says otherwise, because they have their own Master. The one
 exception is sending a message under R38.
 
-R6. Nothing the project needs lives in the agent's own memory, such as Claude Code's or Codex's, because it does not
-travel with the repository.
+R6. Nothing the project needs lives in the agent's own memory, such as Claude Code's, Codex's or Gemini CLI's, because
+it does not travel with the repository.
 
 ### Sessions
 
@@ -214,15 +217,23 @@ read-only subagent on a frozen copy touches nothing of yours.
 
 R28. At one time, unless the developer says otherwise:
 
-| Subagent | Limit | Model | Why |
+| Subagent | Limit | Tier | Why |
 |---|---|---|---|
-| Work: edits project files | 1 | Strongest | Two blind editors clash on files, databases and ports. |
-| Audit: read-only | 1 | Strongest | Each run is costly; two at once have died at the usage limit. |
-| Research and data gathering: read-only | 3 | Lighter | Reading needs less judgment. Nine parallel agents once hit the limit, and six died. |
+| Work: edits project files | 1 | Standard | Two blind editors clash on files, databases and ports. |
+| Audit: read-only | 1 | Strong | An audit catches what the work missed, so it gets more judgment. Each run is costly; two at once have died at the usage limit. |
+| Research and data gathering: read-only | 3 | Standard | Nine parallel agents once hit the limit, and six died. |
 
-In Claude Code the strongest model is Opus and the lighter one is Sonnet. With another agent, such as Codex, the
-developer names the models and their settings in a project rule. Until the developer names them, use your own model and say
-so. If a model you were told to use is not available, use the nearest one and say so.
+The top tier is used only when the developer asks for it. A project rule names the model and reasoning effort for each
+tier; these are the defaults, as of this guide's version:
+
+| Tier | Claude Code | Codex | Gemini CLI |
+|---|---|---|---|
+| Standard | Sonnet 5.5, medium | Terra 6.1, high | Hydrogen 4, medium |
+| Strong | Opus 5.5, medium | Sol 6.2, medium | Hydrogen 4, high |
+| Top | Fable 5.2, medium | Astra 6.3, medium | Neon 4, high |
+
+If the project has no such rule, use the defaults and say so. If a model is not available, use the nearest one and say
+so.
 
 R29. Subagents launch no subagents, because a brief does not reach a nested agent. Every brief says so.
 
@@ -353,9 +364,9 @@ numbers never move, because projects cite them: a new rule goes at the end. That
 ### Going public
 
 R58. If a project rule says this repository may go public, it goes as a new repository holding project files only, with
-no git history and without `MASTER.md`, `CLAUDE.md`, `AGENTS.md`, `system/`, `client-input/`, `secrets/` or anything git ignores,
-which stay private here. So keep private facts out of
-project files, comments and tests from the start. Going public is the developer's to order (R52).
+no git history and without `MASTER.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `system/`, `client-input/`, `secrets/` or
+anything git ignores, which stay private here. So keep private facts out of project files, comments and tests from the
+start. Going public is the developer's to order (R52).
 
 ### Sessions, continued
 

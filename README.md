@@ -7,7 +7,7 @@
 
 # OpenFlow
 
-A way of working with a coding agent, such as Claude Code or Codex, in a repository, written as one guide the agent
+A way of working with a coding agent, such as Claude Code, Codex or Gemini CLI, in a repository, written as one guide the agent
 follows: [`guide/BOOTSTRAP.md`](guide/BOOTSTRAP.md).
 
 The agent in each repository is its **Master**. It keeps the project's state, decisions and history in plain files
@@ -32,18 +32,22 @@ and leaves anything that cannot be undone, such as money or a message to a clien
 ## Set up a repository
 
 1. Copy [`guide/BOOTSTRAP.md`](guide/BOOTSTRAP.md) into the root of your repository as `BOOTSTRAP.md`.
-2. Open your agent there, such as Claude Code or Codex, and ask it to set the repository up with `BOOTSTRAP.md`.
-3. Answer its three questions: the project's name, whether it may touch live systems, and whether the repository may
-   go public one day. An agent other than Claude Code also asks which models its subagents should use.
+2. Open your agent there, such as Claude Code, Codex or Gemini CLI, and ask it to set the repository up with `BOOTSTRAP.md`.
+3. Answer its four questions: the project's name, whether it may touch live systems, whether the repository may go
+   public one day, and whether subagents use the default models for your agent or your own choice.
 
-The agent creates `MASTER.md`, `CLAUDE.md`, `AGENTS.md` and a `system/` folder, moves what the project already has into
-place, deletes `BOOTSTRAP.md` and commits. `CLAUDE.md` is what Claude Code reads first and `AGENTS.md` is what Codex
-reads first; both hold one line pointing to `MASTER.md` (and telling a subagent to follow its brief instead), so either agent can work in the same repository under the same
-rules. From then on, every session starts from `MASTER.md`.
+The agent creates `MASTER.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and a `system/` folder, moves what the project
+already has into place, deletes `BOOTSTRAP.md` and commits. Claude Code reads `CLAUDE.md` first, Codex `AGENTS.md` and
+Gemini CLI `GEMINI.md`; all three hold one line pointing to `MASTER.md` (and telling a subagent to follow its brief
+instead), so any of them can work in the same repository under the same rules. From then on, every session starts from
+`MASTER.md`.
 
 Part 1 of the guide is the setup. Part 2 is the rules, which the agent copies word for word into `MASTER.md`, so a
 project can be read without the guide. A project adds its own rules on top, as P1, P2 and so on, and a project rule may
-be stricter than a guide rule. Which models a Codex Master uses for its subagents is one such project rule.
+be stricter than a guide rule. Subagent models are one such rule. The guide gives subagents a tier, not a model:
+standard for most work and research, strong for audits, top only when you ask. It lists default models for each agent,
+and each project confirms them or names its own, so a change of plan or provider changes one project rule, not the
+guide.
 
 ## Long sessions
 
