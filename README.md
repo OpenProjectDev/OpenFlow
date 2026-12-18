@@ -34,11 +34,11 @@ and leaves anything that cannot be undone, such as money or a message to a clien
 1. Copy [`guide/BOOTSTRAP.md`](guide/BOOTSTRAP.md) into the root of your repository as `BOOTSTRAP.md`.
 2. Open your agent there, such as Claude Code or Codex, and ask it to set the repository up with `BOOTSTRAP.md`.
 3. Answer its three questions: the project's name, whether it may touch live systems, and whether the repository may
-   go public one day.
+   go public one day. An agent other than Claude Code also asks which models its subagents should use.
 
 The agent creates `MASTER.md`, `CLAUDE.md`, `AGENTS.md` and a `system/` folder, moves what the project already has into
 place, deletes `BOOTSTRAP.md` and commits. `CLAUDE.md` is what Claude Code reads first and `AGENTS.md` is what Codex
-reads first; both hold one line pointing to `MASTER.md`, so either agent can work in the same repository under the same
+reads first; both hold one line pointing to `MASTER.md` (and telling a subagent to follow its brief instead), so either agent can work in the same repository under the same
 rules. From then on, every session starts from `MASTER.md`.
 
 Part 1 of the guide is the setup. Part 2 is the rules, which the agent copies word for word into `MASTER.md`, so a
@@ -62,7 +62,7 @@ The guide's version is in its third line, as `Vx.y.z`: x for a rewrite, y for a 
 only. Each project's `MASTER.md` carries a `Guide version` line, which is how you tell which rules it is on.
 
 To move a project to a newer version, give its Master the new `guide/BOOTSTRAP.md` and ask it to apply the rules that
-changed to `MASTER.md` word for word and update its `Guide version` line. Rule numbers never move, because projects
+changed to `MASTER.md` word for word, carry out any setup step that changed, and update its `Guide version` line. Rule numbers never move, because projects
 cite them: new rules are added at the end.
 
 The guide names `openflow master` as the agent that keeps it. That is the Master of this repository. If you keep your

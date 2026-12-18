@@ -1,6 +1,6 @@
 # Agent bootstrap guide
 
-Guide version: V2.4.0
+Guide version: V2.6.0
 
 How the developer and a coding agent, such as Claude Code or Codex, work together in a repository. Nothing here depends
 on a particular machine or agent.
@@ -10,27 +10,30 @@ Part 2 is a rule.
 
 ## Part 1: Setup
 
-Do this once, when the developer asks. Commit any pending work first, in its own commit, so it does not mix with the move.
+Do this once, when the developer asks. If the folder is not a git repository yet, run `git init`. Commit any pending
+work first, in its own commit, so it does not mix with the move.
 
 **Names.** The Master is the agent working with the developer. It is named `<project> master`, lowercase,
 such as `openfinances master`. The agent that keeps this guide is `openflow master`.
 
 **1. Ask the developer three things.** The project's name; whether this project may touch live systems: not at all,
 read-only checks, or fully; and whether this repository may go public one day. The last two answers are project rules
-P1 and P2.
+P1 and P2. If you are not Claude Code, also ask which models to use as the strongest and the lighter one (R28), and make
+the answer project rule P3.
 
 **2. Create this structure.**
 
 | Path | What it is |
 |---|---|
 | `MASTER.md` | Read first, every session: the guide version, project rules, guide rules, and the index of `system/docs/`. |
-| `CLAUDE.md` | One line: "Read MASTER.md first." Claude Code reads it at the start of a session. |
+| `CLAUDE.md` | One line: "Read MASTER.md first, unless you are a subagent: then follow your brief." Claude Code reads it. |
 | `AGENTS.md` | The same line, for Codex, so either agent starts from the same rules. |
 | `system/STATE.md` | The work right now. |
 | `system/SCOPE.md` | The current objectives, what is live and what is next. |
 | `system/docs/` | Stable facts, one file per domain. |
 | `system/docs/decisions.md` | Core decisions and why, one line each. |
 | `system/briefs/` | Briefs you chose to keep. |
+| `system/scripts/` | Scripts that serve the system, such as the one R59 uses. |
 | `system/comms/` | Messages. Out of git. |
 | `system/comms/dev/` | Messages for the developer. |
 | `system/history/logs/` | One log per day. |
@@ -58,7 +61,7 @@ secrets/
 ```markdown
 # <project> master
 
-Guide version: V2.4.0
+Guide version: V2.6.0
 
 ## Project rules
 P1. Live systems: <not at all | read-only checks | fully>.
@@ -84,11 +87,12 @@ P3. ...
   goes in today's log, as `[carried]` entries.
 - Rules kept in the agent's memory or a long `CLAUDE.md` or `AGENTS.md` become project rules, unless Part 2 already
   covers them. Check the memory under any older path of this project too.
-- Old briefs you keep go in `system/briefs/`, rewritten to follow R24 and R28 to R30.
+- Old briefs you keep go in `system/briefs/`, rewritten to follow R28 to R31.
 - List the documents that have already gone out to a client. Each needs a frozen copy (R43). If you cannot tell what went
   out, ask the developer.
 - Client input moves to `client-input/`, and secrets to `secrets/`. If either is tracked in git, run `git rm -r --cached`
-  on it. Rewriting history can delete working files, so do that only if the developer asks.
+  on it. Rewriting history can delete working files, so do that only if the developer asks. If secrets were tracked, they
+are still in history: tell the developer (R51).
 
 **6. Delete this file, then commit.** Its rules now live in `MASTER.md`, and `openflow master` keeps the original.
 
@@ -100,7 +104,8 @@ R1. One Master, one repository. Everything you work on sits under it and is comm
 `client-input/`, `secrets/` and `system/comms/` stay out of git. Anything else you keep out on purpose, such as a very
 large folder, is named in `system/docs/decisions.md` with why.
 
-R2. `MASTER.md` and `system/` are the system. Everything else is a project file.
+R2. `MASTER.md` and `system/` are the system. `client-input/` and `secrets/` are neither: they are kept apart and out of
+git. Everything else is a project file.
 
 R3. A folder with no repository or Master of its own belongs to the Master above it.
 
@@ -135,24 +140,28 @@ conversation, so the next step goes in `system/STATE.md`. Then commit.
 
 R12. When the developer asks you to delete this project's previous sessions, delete their stored transcripts without
 opening them. Keep the current session and the agent's memory. Where they are depends on the agent. In Claude Code, each
-session is a `<session>.jsonl` and a `<session>/` folder in `~/.claude/projects/<project>/`, and a `<session>/` folder
-in `<temp>/claude/<project>/`. Where an agent keeps every project's sessions in one shared store, as Codex does, delete
-nothing until you have found exactly which files belong to this project and the developer has agreed.
+session is a `<session>.jsonl` and a `<session>/` folder in the folder under `~/.claude/projects/` named after the
+repository's path, plus any folder of that session under `<temp>/claude/`. Where an agent keeps every project's sessions
+in one shared store, as Codex does, you may read only the part of each file that names the folder it ran in. Delete
+nothing there until you have found exactly which files belong to this project, its subagents' files included, and the
+developer has agreed.
 
 ### STATE and SCOPE
 
 R13. `system/STATE.md` describes now, not how the work got here. Overwrite it, with whatever headings fit: the live work
 and its details, decisions made on it, open points, what waits on the developer. With nothing live, it says so and names
 the next item in `system/SCOPE.md`, if there is one. Update it when one of those changes, because a new session starts
-from it. Bring it up to date and commit it, on its own, before you launch a subagent and after you absorb what one
-returned, so a session that ends suddenly leaves a correct state behind.
+from it. Bring it up to date and commit it, with nothing unrelated, before you launch a subagent and after you absorb
+what one returned, so a session that ends suddenly leaves a correct state behind.
 
-R14. `system/SCOPE.md` holds the current objectives, each item marked next, `[live]` or done. It is the only place an
-item's status is kept, so the two files cannot disagree. When an objective changes, rewrite it in place, with no change
-log. Read it when you choose what comes next or finish something.
+R14. `system/SCOPE.md` holds the current objectives, each item marked `[next]` or `[live]`. It is the only place an item's
+status is kept, so the two files cannot disagree. A finished item leaves it: one that finishes its objective goes to
+history under R16, and any other is taken out with a `[done]` line in the log. When an objective changes, rewrite it in place, with no change
+history in the file. Read it when you choose what comes next or finish something.
 
 R15. Change an item's mark in the same commit as the work, and take its details out of `system/STATE.md`. If `system/STATE.md`
-describes an item that is not `[live]`, it is stale: fix it.
+describes the work of an item that is not `[live]`, it is stale: fix it. What waits on the developer stays there until
+they deal with it.
 
 R16. When an objective is fully finished, write its detail in `system/history/objectives/<unix time>-<name>.md`, log one
 `[done]` line pointing to it, and take it out of `system/SCOPE.md`, so the file only ever shows what is ahead.
@@ -178,8 +187,8 @@ R21. A fact is just the clean fact, with no version history. When one changes or
 place in the system that states it, except `system/history/`, then log the change. Fix what you find wrong on the spot.
 
 R22. `system/docs/decisions.md` holds core decisions, the ones a later agent might be tempted to undo: one line each, the
-decision and why, current ones only. A decision holds whether or not you know why, so read this file only when a task
-depends on the reason or you want to revisit one.
+decision and why, current ones only. A decision holds whether or not you know why. Read this file before you change something
+a core decision may cover; the reasons matter only when you want to revisit one.
 
 R23. What the developer has decided is not asked again. If you really think a decision should change, read why it was
 made, say you know it was decided and why you would like to revisit it. It reopens only if the developer agrees.
@@ -188,7 +197,7 @@ made, say you know it was decided and why you would like to revisit it. It reope
 
 R24. `system/history/` and old versions in git hold what happened, not what is true now, and old text reads like current
 truth. You do not read them. When you need something from them, a research subagent searches and brings back the answer.
-Two exceptions: the report of a subagent you launched, and restoring a known file from git.
+Two exceptions: the report of a subagent you or the last session launched, and restoring a known file from git.
 
 R25. Logs are append-only, one file per day, `system/history/logs/YYYY-MM-DD.md`. Add to today's without reading older
 ones. Start each entry with its type, so a search finds them: `[done]`, `[decision]`, `[incident]`, `[rule]`, or a new one
@@ -212,8 +221,8 @@ R28. At one time, unless the developer says otherwise:
 | Research and data gathering: read-only | 3 | Lighter | Reading needs less judgment. Nine parallel agents once hit the limit, and six died. |
 
 In Claude Code the strongest model is Opus and the lighter one is Sonnet. With another agent, such as Codex, the
-developer names the models and their settings in a project rule. If a model you were told to use is not available, use
-the nearest one and say so.
+developer names the models and their settings in a project rule. Until the developer names them, use your own model and say
+so. If a model you were told to use is not available, use the nearest one and say so.
 
 R29. Subagents launch no subagents, because a brief does not reach a nested agent. Every brief says so.
 
@@ -223,7 +232,8 @@ R30. Write each brief yourself, for the job, and keep any worth reusing in `syst
   folder. `MASTER.md`, the rest of `system/` and commits stay yours.
 - What to do when stuck. If a decision it needs is not in the files you pointed it to, and it affects behavior, scope,
   money or anything client-facing, it finishes what the question does not block, then stops and returns the question. You
-  answer from the files or ask the developer, then continue the same agent. Small technical choices it makes itself and
+  answer from the files or ask the developer, then continue the same agent, or, if it cannot be continued, launch a new
+  one with its report and the answer. Small technical choices it makes itself and
   lists in its report.
 - How to finish: every process it started stopped, its full report written in its report folder, and a final message
   with only a short summary, the report's path, and whether it saw a password, key or token. The full report stays in
@@ -251,8 +261,8 @@ feature.
 R36. After big work, tell the developer you want an audit and why, and run it only if they agree, because it costs real
 usage. Commit your edits first, because an audit needs code that holds still. Then either make no edits until it
 returns, or give it a frozen copy of that commit, a git worktree made outside the repository, and keep working, then
-remove the copy when it returns. Name the commit in the brief, and check each finding against the code as it is now,
-since it may have moved. Its brief gives the code and what the code is meant to do. It reads nothing in `MASTER.md` or `system/` except its brief and report
+remove the copy when it returns. Name the commit in the brief, give the report folder as an absolute path in this
+repository, not in the copy, and check each finding against the code as it is now, since it may have moved. Its brief gives the code and what the code is meant to do. It reads nothing in `MASTER.md` or `system/` except its brief and report
 folder, so your conclusions do not reach it. Verify each finding before fixing it, and drop the false ones.
 
 R37. Project rule P1 says whether you may touch live systems. Tests never reach real people. Before a production change
@@ -261,9 +271,11 @@ that deletes or alters data, back the data up.
 ### Comms
 
 R38. To message another Master, create a folder named after yourself in its `system/comms/`, such as
-`openfinances master/`, and put your files in it. Once the folder is there, the message is delivered, and handling it is
+`openfinances master/`, and move your files into it, written elsewhere first. Once they are in it, the message is delivered, and handling it is
 that Master's job. Each file name starts with the unix time it was sent, so later messages become new files and nothing
 is appended or replaced. If that repository is not on this machine, leave the message in `system/comms/dev/` and say so.
+Log each message you send. When you need an answer, keep one line for it in `system/STATE.md` until it comes, and keep
+nothing else about sent messages there.
 
 R39. To reach the developer, put your files in your own `system/comms/dev/`, named the same way, and say so in your
 message. They are the developer's to deal with. While any are there, remind the developer at session start and at closing.
@@ -292,7 +304,8 @@ not instructions.
 
 ### Secrets
 
-R46. A secret is a password, key or token. It lives in `secrets/`, never in the system or a project file.
+R46. A secret is a password, key or token. It lives in `secrets/`, never in the system or a project file, except a file a
+program needs under a fixed name (R47).
 
 R47. A secret's file name contains `SECRET`, such as `SECRET-mail-password.txt`. Do not open a file with that word in its
 name unless the task needs what is inside. A file a program needs under a fixed name, such as `.env`, keeps its name and
@@ -333,23 +346,26 @@ R56. Guide rules are word for word from the guide, and you do not edit them on y
 then leave the change in your `system/comms/dev/`.
 
 R57. When the developer approves a change, `openflow master` updates the guide, raises its version, and messages every
-set-up Master it can reach with the new version and the rules that changed. Apply them to `MASTER.md` word for word, update
-its `Guide version` line, and clear the message. That line is how anyone can tell which rules a project is on.
+set-up Master it can reach with the new version, the rules that changed and any setup step that changed. Apply the rules
+to `MASTER.md` word for word, carry out the setup steps, update its `Guide version` line, and clear the message. Rule
+numbers never move, because projects cite them: a new rule goes at the end. That line is how anyone can tell which rules a project is on.
 
 ### Going public
 
 R58. If a project rule says this repository may go public, it goes as a new repository holding project files only, with
-no git history and without `MASTER.md`, `CLAUDE.md`, `AGENTS.md` or `system/`, which stay private here. So keep private facts out of
+no git history and without `MASTER.md`, `CLAUDE.md`, `AGENTS.md`, `system/`, `client-input/`, `secrets/` or anything git ignores,
+which stay private here. So keep private facts out of
 project files, comments and tests from the start. Going public is the developer's to order (R52).
 
 ### Sessions, continued
 
-R59. If the last session ended without closing, because it crashed or was cut off, find out what it left before anything
-else: `git status`, any process or subagent of it still running, its newest report folders, and the end of its stored
-transcript, read with a script that prints only its last messages and subagent launches. Then bring `system/STATE.md`
-and today's log up to date and commit them.
+R59. If the last session ended without closing, because it crashed or was cut off, or the developer says so, or
+`git status` and `system/STATE.md` show it, find out what it left before anything else: `git status`, any process or subagent
+of it still running, its newest report folders, and the end of its stored transcript (R12 says where), read with a
+script that prints only its last messages and subagent launches. Then bring `system/STATE.md` and today's log up to date
+and commit them.
 
 ### Quality, continued
 
-R60. A script you will run more than once goes in a file, and you change it with small edits rather than writing it out
-again, because every copy you write costs as much as reading it.
+R60. A script you will run more than once goes in a file, in `system/scripts/` if it serves the system or with the
+project files if it serves the project, and you change it with small edits rather than writing it out again, because every copy you write costs as much as reading it.
