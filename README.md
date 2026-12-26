@@ -22,7 +22,8 @@ and leaves anything that cannot be undone, such as money or a message to a clien
 - **One place for each kind of fact.** What is happening now, what is next, stable facts, core decisions and their
   reasons, and an append-only history each have their own file, so they cannot drift apart.
 - **Facts you can trust.** Something is written as fact only once it was seen in a file or a command's output, or you
-  said it. What only your word supports is tagged with the date you said it.
+  said it. What only your word supports is tagged with the date you said it. What was not tested is called untested, not
+  done.
 - **Subagents with limits.** A subagent gets a written brief, a report folder it writes itself and a cap on how many run
   at once, and its report is checked before anything relies on it.
 - **Secrets and client material kept out of git**, and documents with legal value never deleted.
@@ -35,6 +36,8 @@ and leaves anything that cannot be undone, such as money or a message to a clien
 2. Open your agent there, such as Claude Code, Codex or Gemini CLI, and ask it to set the repository up with `BOOTSTRAP.md`.
 3. Answer its four questions: the project's name, whether it may touch live systems, whether the repository may go
    public one day, and whether subagents use the default models for your agent or your own choice.
+4. Read what it says about its context window: it tells you whether it can see how much is left. If it cannot, that is
+   yours to watch.
 
 The agent creates `MASTER.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md` and a `system/` folder, moves what the project
 already has into place, deletes `BOOTSTRAP.md` and commits. Claude Code reads `CLAUDE.md` first, Codex `AGENTS.md` and
@@ -44,17 +47,21 @@ instead), so any of them can work in the same repository under the same rules. F
 
 Part 1 of the guide is the setup. Part 2 is the rules, which the agent copies word for word into `MASTER.md`, so a
 project can be read without the guide. A project adds its own rules on top, as P1, P2 and so on, and a project rule may
-be stricter than a guide rule. Subagent models are one such rule. The guide gives subagents a tier, not a model:
+be stricter than a guide rule, or looser when you order it. Subagent models are one such rule. The guide gives subagents a tier, not a model:
 standard for most work and research, strong for audits, top only when you ask. It lists default models for each agent,
 and each project confirms them or names its own, so a change of plan or provider changes one project rule, not the
 guide.
 
 ## Long sessions
 
-The guide leaves the context window to you, because the agent cannot see how full it is and you can. A session that
-does a lot of subagent work fills it steadily. When one has run for hours, check how full it is (in Claude Code,
-`/context`), and once it is past about two thirds, ask the Master to document and commit everything for a new session,
-then start one.
+A session that does a lot of work fills its context window, and a full one can no longer save anything. So when less than
+20 percent is left, the Master documents and commits everything, stops and asks you to clear the session, even when you
+told it to work without stopping (R62). At setup it checks whether it can read that number and tells you. If it cannot,
+watch it yourself (in Claude Code, `/context`), and ask the Master to close the session when you get there.
+
+You can also leave it to work alone (R61). It parks whatever needs you, writes the question down and moves on to the next
+task, and its last message lists what is done, what is parked and what is untested. Parking is not permission: money,
+messages to a client and anything that cannot be undone still wait for you.
 
 If a session ends with "Prompt is too long", it cannot recover from inside: retrying or switching to a model with a
 smaller window only repeats the error, and compacting may fail too. Clear it and start a new session. Tell the new
