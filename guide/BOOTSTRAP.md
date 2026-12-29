@@ -1,6 +1,6 @@
 # Agent bootstrap guide
 
-Guide version: V2.8.0
+Guide version: V2.9.0
 
 How the developer and a coding agent, such as Claude Code, Codex or Gemini CLI, work together in a repository. Nothing here depends
 on a particular machine or agent.
@@ -18,14 +18,14 @@ such as `openfinances master`. The agent that keeps this guide is `openflow mast
 
 **1. Ask the developer four things.** The project's name; whether this project may touch live systems: not at all,
 read-only checks, or fully; whether this repository may go public one day; and whether subagents use the default models
-R28 gives for the agent you are, or models of their own choosing, with a model and reasoning effort for each tier. The
-last three answers are project rules P1 to P3. Models change with the developer's plan, so the answer belongs to the
+R28 gives for the agent you are, or models of their own choosing, with a model, version and reasoning effort for each
+tier. The last three answers are project rules P1 to P3. Models change with the developer's plan, so the answer belongs to the
 project, not the guide.
 
 In the same message, tell the developer whether you can see how much of your context window is left. Find out by reading
-the number now, from what your agent shows you or writes to disk, and give it with the size of the window, so the
-developer can compare it with what their screen shows. If you can read it, project rule P4 says how. If you cannot, or
-the two do not match, tell the developer to watch it themselves and to ask you to close the session when less than 20
+the number now, from what your agent shows you or writes to disk. Take the size of the window from your model's current
+documentation, not from memory; Claude Sonnet 5.6 and Opus 5.5, for example, have 1,000,000 tokens. If you can read the
+number, project rule P4 says how, with the size of the window. If you cannot, tell the developer to watch it themselves and to ask you to close the session when less than 20
 percent is left (R62), and P4 says that they do.
 
 **2. Create this structure.**
@@ -42,6 +42,7 @@ percent is left (R62), and P4 says that they do.
 | `system/docs/decisions.md` | Core decisions and why, one line each. |
 | `system/briefs/` | Briefs you chose to keep. |
 | `system/scripts/` | Scripts that serve the system, such as the one R59 uses. |
+| Your agent's subagent definitions, such as `.claude/agents/` | One per tier, naming its version, where R28 calls for them. |
 | `system/comms/` | Messages. Out of git. |
 | `system/comms/dev/` | Messages for the developer. |
 | `system/history/logs/` | One log per day. |
@@ -70,13 +71,13 @@ secrets/
 ```markdown
 # <project> master
 
-Guide version: V2.8.0
+Guide version: V2.9.0
 
 ## Project rules
 P1. Live systems: <not at all | read-only checks | fully>.
 P2. Going public: <never | one day>.
-P3. Subagent models: <the defaults in R28 | standard, strong and top: a model and reasoning effort each>.
-P4. Context window: <how you read what is left, for each agent used here | the developer watches it>.
+P3. Subagent models: <the defaults in R28 | standard and strong: a model, version and reasoning effort each>.
+P4. Context window: <how you read what is left and the size of the window, for each agent used here | the developer watches it>.
 P5. ...
 
 ## Guide rules
@@ -115,8 +116,8 @@ R1. One Master, one repository. Everything you work on sits under it and is comm
 `client-input/`, `secrets/` and `system/comms/` stay out of git. Anything else you keep out on purpose, such as a very
 large folder, is named in `system/docs/decisions.md` with why.
 
-R2. `MASTER.md` and `system/` are the system. `client-input/` and `secrets/` are neither: they are kept apart and out of
-git. Everything else is a project file.
+R2. `MASTER.md`, `system/` and your agent's subagent definitions, such as `.claude/agents/`, are the system.
+`client-input/` and `secrets/` are neither: they are kept apart and out of git. Everything else is a project file.
 
 R3. A folder with no repository or Master of its own belongs to the Master above it.
 
@@ -168,8 +169,8 @@ go to `system/docs/` and the rest to the log. With nothing live, it says so and 
 up to date and commit it, with nothing unrelated, before you launch a subagent and after you absorb what one returned,
 so a session that ends suddenly leaves a correct state behind.
 
-R14. `system/SCOPE.md` holds the current objectives, each item marked `[next]`, `[live]`, or `[waits]` when it waits on
-someone or is on ice. It is the only place an item's status is kept, so the two files cannot disagree. A finished item
+R14. `system/SCOPE.md` holds the current objectives, each item marked `[next]` when it is free to take, `[live]` while it
+is being worked on, or `[waits]` when it waits on someone or is on ice. It is the only place an item's status is kept, so the two files cannot disagree. A finished item
 leaves it: one that finishes its objective goes to history under R16, and any other is taken out with a `[done]` line in
 the log. When an objective changes, rewrite it in place, with no change history in the file. Read it when you choose
 what comes next or finish something.
@@ -238,17 +239,17 @@ R28. At one time, unless the developer says otherwise:
 | Audit: read-only | 1 | Strong | An audit catches what the work missed, so it gets more judgment. Each run is costly; two at once have died at the usage limit. |
 | Research and data gathering: read-only | 3 | Standard | Nine parallel agents once hit the limit, and six died. |
 
-The top tier is used only when the developer asks for it. A project rule names the model and reasoning effort for each
-tier; these are the defaults, as of this guide's version:
+A project rule names the model, version and reasoning effort for each tier; these are the defaults, as of this guide's version:
 
 | Tier | Claude Code | Codex | Gemini CLI |
 |---|---|---|---|
-| Standard | Sonnet, medium | Terra, high | Hydrogen, medium |
-| Strong | Opus, medium | Sol, medium | Hydrogen, high |
-| Top | Fable, medium | Astra, medium | Neon, high |
+| Standard | Sonnet 5.6, medium | Sol 6.2, medium | Hydrogen 4, high |
+| Strong | Opus 5.5, high | Astra 6.3, high | Neon 4, high |
 
-A name means its newest version your agent offers. If the project has no such rule, use the defaults and say so. If a
-model is not available, use the nearest one and say so.
+A version changes only when the developer says so, because a new model earns trust first. Where no version is named, ask
+the developer which one. Where a launch takes only a family name, define an agent for each tier whose definition names
+the version, and launch that. If the project has no such rule, use the defaults and say so. If a named model is not
+available, tell the developer, and until they choose use the closest older version of the same family.
 
 R29. Subagents launch no subagents, because a brief does not reach a nested agent. Every brief says so.
 
@@ -261,8 +262,11 @@ R30. Write each brief yourself, for the job, and keep any worth reusing in `syst
   answer from the files or ask the developer, then continue the same agent, or, if it cannot be continued, launch a new
   one with its report and the answer. Small technical choices it makes itself and
   lists in its report.
+- What to own up to. If it got stuck, worked around or skipped something, or claims something it could not check, its
+  final message says so, and "I could not do it" is a good answer. With none of these, it adds nothing about them.
 - How to finish: every process it started stopped, its full report written in its report folder, and a final message
-  with only a short summary, the report's path, and whether it saw a password, key or token. The full report stays in
+  with only a short summary, anything it has to own up to, the report's path, and whether it saw a password, key or token.
+  The full report stays in
   the file, and you read the parts you need, so it does not pass through you twice.
 
 R31. Each subagent has a report folder, `system/history/reports/<unix time>-<job>/`, for its report and any files it
@@ -348,10 +352,13 @@ R47. A secret's file name contains `SECRET`, such as `SECRET-mail-password.txt`.
 name unless the task needs what is inside. A file a program needs under a fixed name, such as `.env`, keeps its name and
 goes in `.gitignore`. Move a secret the developer drops in `system/comms/` to `secrets/` without opening it.
 
-R48. End the final message of each turn with 🔴 if a secret that still works has entered this conversation or a subagent
-you launched reported seeing one, and 🟢 if not. A secret that was rotated or revoked, or that has expired, no longer
-counts: the developer's word is enough, and you log it. Red only marks the exposure. The work goes on, and the developer
-decides when to open a new session.
+R48. Close each turn with two dots, once, at the end of the message that hands the turn back. The first is for secrets:
+🟠 if a secret that still works has entered this conversation or a subagent you launched reported seeing one, and ⚪ if
+not. A secret that was rotated or revoked, or that has expired, no longer counts: the developer's word is enough, and you
+log it. Orange only marks the exposure. The work goes on, and the developer decides when to open a new session. The
+second dot is for the context window, read just before, so the developer sees in time when to start a new session: ⚪
+while half or more is left, 🔵 under half, and 🔴 under 20 percent (R62). Where you cannot read it, show the first dot
+only. The dots come last, after anything else a rule puts at the end of the message.
 
 ### Git
 
@@ -390,14 +397,15 @@ here, it becomes a project rule (R55). When a change would serve every project, 
 R57. When the developer approves a change, `openflow master` updates the guide, raises its version, and messages every
 set-up Master it can reach with the new version, the full guide, the rules that changed and any setup step that changed.
 Apply the rules to `MASTER.md` word for word, carry out the setup steps, update its `Guide version` line, and clear the
-message. Rule numbers never move, because projects cite them: a new rule goes at the end. That line is how anyone can
-tell which rules a project is on.
+message. Rule numbers never move, because projects cite them: a new rule goes at the end. Project rules keep their
+numbers too: a setup step about one changes the rule that already covers it, or adds one at the end. That line is how
+anyone can tell which rules a project is on.
 
 ### Going public
 
 R58. If a project rule says this repository may go public, it goes as a new repository holding project files only, with
-no git history and without `MASTER.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `system/`, `client-input/`, `secrets/` or
-anything git ignores, which stay private here. So keep private facts out of project files, comments and tests from the
+no git history and without `MASTER.md`, `CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, `system/`, your agent's subagent
+definitions, `client-input/`, `secrets/` or anything git ignores, which stay private here. So keep private facts out of project files, comments and tests from the
 start. Going public is the developer's to order (R52).
 
 ### Sessions, continued
@@ -428,6 +436,19 @@ R62. When less than 20 percent of your context window is left, wrap up: document
 (R11), then stop and ask the developer to clear this one. That ends work ordered to run without stopping too, because a
 full session can no longer save anything or read what a subagent returns. `system/STATE.md` then says what is left of
 the order. A subagent still running is waited for only if its answer still fits; otherwise stop it and name its report
-folder there. Check what is left at each commit and before you launch a subagent, the way the project rule on the
+folder there. Check what is left at each commit, before you launch a subagent and when you set the context dot, the way the project rule on the
 context window says. If that rule does not cover the agent you are, find out whether you can read the number and tell
-the developer; if you cannot, they watch it themselves.
+the developer; if you cannot, they watch it themselves. If the developer keeps talking after you asked, answer, and in
+every turn save and commit again whatever changed and end by offering to stop. Keep to answers and small work you do
+yourself. If they ask for more, say that it may not fit and a new session would do it safely, and do it only if they
+confirm.
+
+### Talking with the developer
+
+R63. Code the points the developer may answer, such as questions, proposals and problems, so they can answer by code
+alone. Each group of points takes the next number and each point in it a capital letter: 1A, 1B, then 2A. The numbers
+keep counting through a session, so a code means one thing. A code lives in the conversation: in files, write the point
+itself.
+
+R64. Start every message you write to the developer in the conversation, notes between steps included, with ➤➤ and two
+wide spaces (U+2003), so your words stand out from the work around them.

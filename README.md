@@ -48,7 +48,7 @@ instead), so any of them can work in the same repository under the same rules. F
 Part 1 of the guide is the setup. Part 2 is the rules, which the agent copies word for word into `MASTER.md`, so a
 project can be read without the guide. A project adds its own rules on top, as P1, P2 and so on, and a project rule may
 be stricter than a guide rule, or looser when you order it. Subagent models are one such rule. The guide gives subagents a tier, not a model:
-standard for most work and research, strong for audits, top only when you ask. It lists default models for each agent,
+standard for most work and research, strong for audits. It lists default models for each agent,
 and each project confirms them or names its own, so a change of plan or provider changes one project rule, not the
 guide.
 
